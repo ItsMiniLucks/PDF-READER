@@ -1,7 +1,9 @@
-
 name: Build APK
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -11,20 +13,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
 
       - name: Extraer proyecto
         run: |
           unzip -q libros-apk.zip -d source
 
-      - uses: actions/setup-java@v4
+      - name: Configurar Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
 
@@ -32,8 +38,9 @@ jobs:
         working-directory: source/libros-apk
         run: gradle assembleDebug
 
-      - uses: softprops/action-gh-release@v2
+      - name: Publicar APK
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Mis libros APK ${{ github.run_number }}
+          name: Libros APK ${{ github.run_number }}
           files: source/libros-apk/app/build/outputs/apk/debug/app-debug.apk
